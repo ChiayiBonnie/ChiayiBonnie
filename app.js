@@ -250,4 +250,88 @@ function resetToHome() {
   document.getElementById('success-view').style.display = 'none';
   document.getElementById('wizard-view').style.display = 'none';
   document.getElementById('home-view').style.display = 'block';
-  window.scrollTo({ top: 0
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+let toastTimer = null;
+function showToast(msg, duration = 2800, isInfo = false) {
+  const toast = document.getElementById('custom-toast');
+  const iconEl = toast.querySelector('.toast-check');
+  iconEl.innerText = isInfo ? 'i' : '✓';
+  iconEl.classList.toggle('info-mode', isInfo);
+  document.getElementById('toast-msg').innerHTML = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, duration);
+}
+
+function showPrivacyToast() {
+  showToast(
+    '<div style="color:#fde047;font-weight:900;margin-bottom:2px;">🔒 個資保護與使用說明</div>' +
+    '本表單收集之姓名、聯絡電話與案件資訊，僅供嘉義縣議員詹琬蓁服務處聯繫及處理選民服務案件使用，絕不對外公開或作其他用途。',
+    4500,
+    true
+  );
+}
+
+function copyShareUrl() {
+  const cleanUrl = window.location.origin + window.location.pathname;
+  navigator.clipboard.writeText(cleanUrl).then(() => {
+    showToast('已複製服務處網址，可直接貼到 LINE 分享給鄉親！', 2800, false);
+  });
+}
+
+(function initParticles() {
+  const canvas = document.getElementById('bg-particles');
+  const ctx = canvas.getContext('2d');
+  let w, h, pts = [];
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const count = Math.min(36, Math.floor((w * h) / 28000));
+  for (let i = 0; i < count; i++) {
+    pts.push({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 2 + 1.2
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      let p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(30, 98, 208, 0.25)';
+      ctx.fill();
+
+      for (let j = i + 1; j < pts.length; j++) {
+        let p2 = pts[j];
+        let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `rgba(30, 98, 208, ${(1 - dist / 130) * 0.14})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
